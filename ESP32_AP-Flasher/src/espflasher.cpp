@@ -167,6 +167,7 @@ bool downloadAndWriteBinary(String &filename, const char *url) {
     return false;
 }
 
+#if defined C6_OTA_FLASHING
 bool doC6flash(uint8_t doDownload) {
     String filenameFirmwareLocal = "/firmware.json";
     DynamicJsonDocument jsonDoc(1024);
@@ -267,3 +268,4 @@ bool doC6flash(uint8_t doDownload) {
     loader_port_esp32_deinit();
     return true;
 }
+#endif

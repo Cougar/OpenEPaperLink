@@ -124,6 +124,7 @@ bool report(bool result) {
     } else {
         errors++;
         autoFlashStep = AUTOFLASH_STEP_ABORT;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_ABORT");
         wsSerial("<✘", "red");
 #ifdef HAS_TFT
         tft2.setTextColor(TFT_RED);
@@ -154,6 +155,7 @@ void onClientConnect(void* arg, AsyncClient* client) {
 #endif
     } else {
         autoFlashStep = AUTOFLASH_START_USBFLASHER;
+Serial.println("autoFlashStep -> AUTOFLASH_START_USBFLASHER");
     }
     webFlashMode = FLASHMODE_OFF;
     if (connectedClient == NULL) {
@@ -204,7 +206,9 @@ void webFlasherTask(void* parameter) {
             case AUTOFLASH_STEP_IDLE: {
                 if (webFlashMode != FLASHMODE_OFF && (tagConnectTimer.doRun() || webFlashMode == FLASHMODE_AUTO_FOCUS)) {
                     Serial.println("check pins");
-                    if (extTagConnected()) autoFlashStep = AUTOFLASH_STEP_CONNECT;
+                    if (extTagConnected()) { autoFlashStep = AUTOFLASH_STEP_CONNECT;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_CONNECT");
+		    }
                 }
                 break;
             }
@@ -247,6 +251,7 @@ void webFlasherTask(void* parameter) {
 
                         zbsflasherp->includeInfoBlock = true;
                         autoFlashStep = AUTOFLASH_STEP_COUNTDOWN;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_COUNTDOWN");
                         break;
 
                     } else if (report(zbsflasherp->getInfoBlockMD5())) {
@@ -272,6 +277,7 @@ void webFlasherTask(void* parameter) {
 
                             zbsflasherp->includeInfoBlock = false;
                             autoFlashStep = AUTOFLASH_STEP_COUNTDOWN;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_COUNTDOWN");
                             break;
 
                         } else {
@@ -302,6 +308,7 @@ void webFlasherTask(void* parameter) {
                 zbsflasherp = nullptr;
 
                 autoFlashStep = AUTOFLASH_STEP_FINISHED;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_FINISHED");
                 break;
             }
 
@@ -310,6 +317,7 @@ void webFlasherTask(void* parameter) {
 
                 countDownTimer = millis() + 3000;
                 autoFlashStep = AUTOFLASH_STEP_COUNTING;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_COUNTING");
                 break;
             }
 
@@ -317,6 +325,7 @@ void webFlasherTask(void* parameter) {
                 uint32_t timenow = millis();
                 if (timenow >= countDownTimer) {
                     autoFlashStep = AUTOFLASH_STEP_WRITE;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_WRITE");
                     timenow = countDownTimer;
                 }
 
@@ -364,6 +373,7 @@ void webFlasherTask(void* parameter) {
 #endif
 
                 autoFlashStep = AUTOFLASH_STEP_FINISHED;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_FINISHED");
                 break;
             }
 
@@ -386,6 +396,7 @@ void webFlasherTask(void* parameter) {
                 pinMode(FLASHER_EXT_TEST, INPUT_PULLDOWN);
                 vTaskDelay(100 / portTICK_PERIOD_MS);
                 autoFlashStep = AUTOFLASH_STEP_WAITDISCONNECT;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_WAITDISCONNECT");
                 break;
             }
 
@@ -396,11 +407,14 @@ void webFlasherTask(void* parameter) {
                 pinMode(FLASHER_EXT_TEST, INPUT_PULLDOWN);
                 vTaskDelay(100 / portTICK_PERIOD_MS);
                 autoFlashStep = AUTOFLASH_STEP_WAITDISCONNECT;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_WAITDISCONNECT");
                 break;
             }
 
             case AUTOFLASH_STEP_WAITDISCONNECT: {
-                if (!extTagConnected()) autoFlashStep = AUTOFLASH_STEP_STARTUP;
+                if (!extTagConnected()) { autoFlashStep = AUTOFLASH_STEP_STARTUP;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_STARTUP");
+		}
                 vTaskDelay(500 / portTICK_PERIOD_MS);
                 break;
             }
@@ -424,6 +438,7 @@ void webFlasherTask(void* parameter) {
 #endif
                 wsSerial("Ready to connect a tag. It will be flashed automatically", "silver");
                 autoFlashStep = AUTOFLASH_STEP_IDLE;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_IDLE");
                 vTaskDelay(100 / portTICK_PERIOD_MS);
                 break;
             }
@@ -441,6 +456,7 @@ void webFlasherTask(void* parameter) {
                 if (webFlashMode == FLASHMODE_AUTO_BACKGROUND) tftOverride = false;
 #endif
                 autoFlashStep = AUTOFLASH_USBFLASHER_RUNNING;
+Serial.println("autoFlashStep -> AUTOFLASH_USBFLASHER_RUNNING");
                 break;
             }
 
@@ -450,6 +466,7 @@ void webFlasherTask(void* parameter) {
 
             case AUTOFLASH_END_USBFLASHER: {
                 autoFlashStep = AUTOFLASH_STEP_FINISHED;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_FINISHED");
                 break;
             }
         }
@@ -483,19 +500,23 @@ void handleWSdata(uint8_t* data, size_t len, AsyncWebSocketClient* client) {
                 wsSerial("Switching to autoflash", "yellow");
                 webFlashMode = FLASHMODE_AUTO_FOCUS;
                 autoFlashStep = AUTOFLASH_STEP_STARTUP;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_STARTUP");
                 break;
             case WEBFLASH_ENABLE_USBFLASHER:
                 wsSerial("Switching to usbflasher", "yellow");
                 wsSerial("You can now use OEPL-flasher.py to flash your tags", "silver");
                 autoFlashStep = AUTOFLASH_START_USBFLASHER;
+Serial.println("autoFlashStep -> AUTOFLASH_START_USBFLASHER");
                 webFlashMode = FLASHMODE_OFF;
                 break;
             case WEBFLASH_FOCUS:
                 if (webFlashMode == FLASHMODE_AUTO_BACKGROUND) webFlashMode = FLASHMODE_AUTO_FOCUS;
                 if (webFlashMode == FLASHMODE_OFF) {
                     autoFlashStep = AUTOFLASH_START_USBFLASHER;
+Serial.println("autoFlashStep -> AUTOFLASH_START_USBFLASHER");
                 } else {
                     autoFlashStep = AUTOFLASH_STEP_STARTUP;
+Serial.println("autoFlashStep -> AUTOFLASH_STEP_STARTUP");
                 }
 #ifdef HAS_TFT
                 tftOverride = true;

@@ -68,6 +68,7 @@ struct rxCmd {
 #define ZBS_RX_WAIT_TAG_RETURN_DATA 18
 #define ZBS_RX_WAIT_SUBCHANNEL 19
 
+#ifndef AP_NORADIO
 bool txStart() {
     while (1) {
         if (xPortInIsrContext()) {
@@ -136,6 +137,7 @@ void APEnterEarlyReset() {
     pinMode(AP_RESET_PIN, OUTPUT);
     digitalWrite(AP_RESET_PIN, LOW);
 }
+#endif // ifndef AP_NORADIO
 
 void setAPstate(bool isOnline, uint8_t state) {
     apInfo.isOnline = isOnline;
@@ -155,6 +157,7 @@ void setAPstate(bool isOnline, uint8_t state) {
 #endif
 }
 
+#ifndef AP_NORADIO
 // Reset the tag
 void APTagReset() {
     Serial.println("Resetting tag");
@@ -789,6 +792,7 @@ bool bringAPOnline() {
 }
 
 bool checkRadio() {
+#ifndef AP_NORADIO
 #ifndef C6_OTA_FLASHING
     return true;
 #endif
@@ -802,6 +806,9 @@ bool checkRadio() {
     if (digitalRead(FLASHER_AP_RXD) != HIGH) return true;
     pinMode(FLASHER_AP_TXD, INPUT_PULLDOWN);
     return false;
+#else
+    return false;
+#endif // AP_NORADIO
 }
 
 void APTask(void* parameter) {
@@ -1019,3 +1026,4 @@ void APTask(void* parameter) {
         vTaskDelay(1000 / portTICK_PERIOD_MS);
     }
 }
+#endif // ifndef AP_NORADIO

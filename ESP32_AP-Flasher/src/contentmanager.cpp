@@ -81,9 +81,11 @@ void contentRunner() {
             }
             if (minutesUntilNextUpdate > 1 && (wsClientCount() == 0 || config.stopsleep == 0)) {
                 taginfo->pendingIdle = minutesUntilNextUpdate * 60;
+#ifndef AP_NORADIO
                 if (taginfo->isExternal == false) {
                     prepareIdleReq(taginfo->mac, minutesUntilNextUpdate);
                 }
+#endif
             }
         }
 

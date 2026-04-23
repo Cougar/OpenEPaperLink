@@ -73,6 +73,7 @@ void prepareCancelPending(const uint8_t dst[8]) {
     wsSendTaginfo(dst, SYNC_TAGSTATUS);
 }
 
+#ifndef AP_NORADIO
 void prepareIdleReq(const uint8_t* dst, uint16_t nextCheckin) {
     if (nextCheckin > 0 && countQueueItem(dst) == 0) {
         struct pendingData pending = {0};
@@ -85,6 +86,7 @@ void prepareIdleReq(const uint8_t* dst, uint16_t nextCheckin) {
         sendDataAvail(&pending);
     }
 }
+#endif
 
 void prepareDataAvail(const uint8_t* dst) {
     // resend
@@ -477,7 +479,9 @@ void processXferComplete(struct espXferComplete* xfc, bool local) {
     }
 
     // more in the queue?
+#ifndef AP_NORADIO
     if (local) checkQueue(xfc->src);
+#endif
 
     wsSendTaginfo(xfc->src, SYNC_TAGSTATUS);
     if (local) udpsync.netProcessXferComplete(xfc);
@@ -507,7 +511,9 @@ void processXferTimeout(struct espXferComplete* xfc, bool local) {
         };
     }
 
+#ifndef AP_NORADIO
     checkQueue(xfc->src);
+#endif
 
     wsSendTaginfo(xfc->src, SYNC_TAGSTATUS);
     if (local) udpsync.netProcessXferTimeout(xfc);
@@ -653,6 +659,7 @@ void updateContent(const uint8_t* dst) {
     }
 }
 
+#ifndef AP_NORADIO
 void setAPchannel() {
     bool bSendRadioLayer = false;
     struct espSetChannelPower tmp;
@@ -681,6 +688,7 @@ void setAPchannel() {
         sendChannelPower(&tmp);
     }
 }
+#endif // AP_NORADIO
 
 bool sendAPSegmentedData(const uint8_t* dst, String data, uint16_t icons, bool inverted, bool local) {
     struct pendingData pending = {0};
@@ -920,6 +928,7 @@ PendingItem* getQueueItem(const uint8_t* targetMac, const uint64_t dataVer) {
     }
 }
 
+#ifndef AP_NORADIO
 void checkQueue(const uint8_t* targetMac) {
     uint16_t queueCount;
     queueCount = countQueueItem(targetMac);
@@ -930,9 +939,12 @@ void checkQueue(const uint8_t* targetMac) {
             return;
         }
         if (queueCount > 1) queueItem->pendingdata.availdatainfo.nextCheckIn = 5 | 0x8000;
+#ifndef AP_NORADIO
         sendDataAvail(&queueItem->pendingdata);
+#endif
     }
 }
+#endif
 
 bool queueDataAvail(struct pendingData* pending, bool local) {
     PendingItem newPending;
@@ -987,7 +999,9 @@ bool queueDataAvail(struct pendingData* pending, bool local) {
         // to do: notify C6 to shorten the checkin time for the current SDA
     }
 
+#ifndef AP_NORADIO
     if (local) checkQueue(pending->targetMac);
+#endif
 
     return true;
 }

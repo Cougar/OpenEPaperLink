@@ -38,7 +38,9 @@ void UDPcomm::init() {
             }
         });
     }
+#ifndef AP_NORADIO
     setAPchannel();
+#endif
 }
 
 void UDPcomm::processPacket(AsyncUDPPacket packet) {
@@ -113,6 +115,7 @@ void UDPcomm::processPacket(AsyncUDPPacket packet) {
     }
 }
 
+#ifndef AP_NORADIO
 void autoselect(void* pvParameters) {
     // reset channel list
     uint8_t values[] = {11, 15, 20, 25, 26, 27};
@@ -141,6 +144,7 @@ void autoselect(void* pvParameters) {
     vTaskDelay(1000 / portTICK_PERIOD_MS);
     vTaskDelete(NULL);
 }
+#endif
 
 void UDPcomm::getAPList() {
     APlist APitem;
@@ -151,9 +155,11 @@ void UDPcomm::getAPList() {
     APitem.version = apInfo.version;
     wsSendAPitem(&APitem);
 
+#ifndef AP_NORADIO
     if (config.alias == 0) {
         xTaskCreate(autoselect, "autoselect", 5000, NULL, 2, NULL);
     }
+#endif
 
     uint8_t buffer[sizeof(struct APlist) + 1];
     buffer[0] = PKT_APLIST_REQ;

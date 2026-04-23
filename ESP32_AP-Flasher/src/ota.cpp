@@ -289,6 +289,7 @@ void handleRollback(AsyncWebServerRequest* request) {
     }
 }
 
+#if defined C6_OTA_FLASHING
 void C6firmwareUpdateTask(void* parameter) {
     uint8_t doDownload = *((uint8_t*)parameter);
     wsSerial("Stopping AP service");
@@ -333,6 +334,7 @@ void C6firmwareUpdateTask(void* parameter) {
     }
     vTaskDelete(NULL);
 }
+#endif // C6_OTA_FLASHING
 
 void handleUpdateC6(AsyncWebServerRequest* request) {
 #if defined C6_OTA_FLASHING

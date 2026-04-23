@@ -1,3 +1,7 @@
+#ifdef ENABLE_GPIOVIEWER
+#include <gpio_viewer.h>
+GPIOViewer gpio_viewer;
+#endif
 
 #include <Arduino.h>
 #include <WiFi.h>
@@ -18,7 +22,9 @@
 #endif
 
 #if defined HAS_USB || defined HAS_EXT_FLASHER
+#ifndef AP_NORADIO
 #include "usbflasher.h"
+#endif
 #endif
 
 #include "language.h"
@@ -135,7 +141,13 @@ void setup() {
     } else {
         cleanupCurrent();
     }
+#ifndef AP_NORADIO
     xTaskCreate(APTask, "AP Process", 6000, NULL, 5, NULL);
+#else
+        Serial.println("Working without radio.");
+        addFadeMono(config.led);
+        setAPstate(true, AP_STATE_NORADIO);
+#endif
     vTaskDelay(10 / portTICK_PERIOD_MS);
 
 #ifdef HAS_BLE_WRITER
@@ -146,7 +158,9 @@ void setup() {
 
 #ifdef HAS_USB
     // We'll need to start the 'usbflasher' task for boards with a second (USB) port. This can be used as a 'flasher' interface, using a python script on the host
+#ifndef AP_NORADIO
     xTaskCreate(usbFlasherTask, "usbflasher", 10000, NULL, 5, NULL);
+#endif
 #else
     pinMode(0, INPUT_PULLUP);
 #endif
@@ -165,6 +179,10 @@ void setup() {
 
     wsSendSysteminfo();
     util::printHeap();
+#ifdef ENABLE_GPIOVIEWER
+    gpio_viewer.setPort(5555);
+    gpio_viewer.begin();
+#endif
 }
 
 void loop() {

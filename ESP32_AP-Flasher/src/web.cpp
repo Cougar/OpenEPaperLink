@@ -605,7 +605,9 @@ void init_web() {
             config.env = request->getParam("env", true)->value();
         }
         saveAPconfig();
+#ifndef AP_NORADIO
         setAPchannel();
+#endif // AP_NORADIO
         request->send(200, "text/plain", "Ok, saved");
     });
 

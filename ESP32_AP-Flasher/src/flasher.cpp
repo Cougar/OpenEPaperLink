@@ -1,3 +1,4 @@
+#ifndef AP_NORADIO
 #include "flasher.h"
 
 #include <Arduino.h>
@@ -13,11 +14,12 @@
 
 #ifdef HAS_EXT_FLASHER
 #include "webflasher.h"
-#define Seriallog logger
-extern Logger logger;
+//#define Seriallog logger
+//extern Logger logger;
 #else
-#define Seriallog Serial
+//#define Seriallog Serial
 #endif
+#define Seriallog Serial
 
 #define FINGERPRINT_FLASH_SIZE 10240
 
@@ -28,7 +30,14 @@ bool extTagConnected() {
     vTaskDelay(10 / portTICK_PERIOD_MS);
     pinMode(FLASHER_EXT_TEST, INPUT_PULLUP);
     vTaskDelay(10 / portTICK_PERIOD_MS);
-    return !digitalRead(FLASHER_EXT_TEST);
+//    return !digitalRead(FLASHER_EXT_TEST);
+	uint8_t bval = digitalRead(FLASHER_EXT_TEST);
+    if (bval) {
+        Seriallog.println("extTagConnected YES");
+    } else {
+        Seriallog.println("extTagConnected NO");
+    }
+	return bval;
 }
 #endif
 
@@ -685,3 +694,4 @@ bool doTagFlash() {
     return false;
 }
 #endif
+#endif // ifndef AP_NORADIO

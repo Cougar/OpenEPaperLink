@@ -1,3 +1,4 @@
+#ifndef AP_NORADIO
 #include <Arduino.h>
 
 #include "usbflasher.h"
@@ -691,4 +692,4 @@ void usbFlasherTask(void* parameter) {
     }
 }
 #endif
-
+#endif // ifndef AP_NORADIO
